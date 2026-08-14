@@ -1,13 +1,13 @@
-# UniFi (Ubiquiti) → msf
+# UniFi (Ubiquiti) → msm
 
-In the UniFi controller, steer the LAN DNS and FakeIP routes to the msf host.
+In the UniFi controller, steer the LAN DNS and FakeIP routes to the msm host.
 
 ## Example environment
 
 | Role | IPv4 | IPv6 |
 |---|---|---|
 | UniFi gateway | `192.168.1.1` | `fd00::1` |
-| msf host | `192.168.1.2` | `fd00::2` |
+| msm host | `192.168.1.2` | `fd00::2` |
 
 ## Step 1: DHCP DNS
 
@@ -15,7 +15,7 @@ In the UniFi controller, steer the LAN DNS and FakeIP routes to the msf host.
 2. Select your LAN network to edit
 3. Find the **DHCP → DNS Server** section
 4. Switch it to **Manual**
-5. Set **DNS Server 1** to the msf host IP: `192.168.1.2`
+5. Set **DNS Server 1** to the msm host IP: `192.168.1.2`
 6. Configure only this one DNS entry; leave the rest empty
 
 ## Step 2: FakeIP static routes (core)
@@ -38,7 +38,7 @@ IPv6:
 
 ## Step 3: Add public DNS and service IP routes
 
-In the same Static Routes area, add the following IPv4 routes. Set every next hop to the msf host IPv4: `192.168.1.2`. These routes capture hardcoded public DNS and reduce Telegram / Netflix issues caused by bypassing msf through fixed public IPs.
+In the same Static Routes area, add the following IPv4 routes. Set every next hop to the msm host IPv4: `192.168.1.2`. These routes capture hardcoded public DNS and reduce Telegram / Netflix issues caused by bypassing msm through fixed public IPs.
 
 | Destination network | Next hop | Comment |
 |---|---|---|

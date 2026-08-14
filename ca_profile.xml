@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<CommunityApplications>
-  <Profile>MSF Free provides an Unraid plugin and a TUN-only Docker application for managing MosDNS, Mihomo, DNS routing, proxy rules, and service state through one WebUI. Documentation and support are available from the project repository and GitHub Issues.</Profile>
-  <Icon>https://raw.githubusercontent.com/scoltzero/msf/main/packaging/unraid/msf.png</Icon>
-  <WebPage>https://github.com/scoltzero/msf</WebPage>
-  <Forum>https://github.com/scoltzero/msf/issues</Forum>
-</CommunityApplications>

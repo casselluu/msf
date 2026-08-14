@@ -2,7 +2,7 @@
 
 [中文版本](faq.md)
 
-As a network proxy and DNS split-routing tool, `msf` can theoretically try to resolve some port conflicts automatically. In practice, host networking is often complex, and an occupied port may belong to system DNS, a gateway service, containers, virtualization, or another critical service. To avoid breaking the host network by stopping the wrong service, users should first confirm what is using the port, whether that service is required, and whether it can be safely disabled.
+As a network proxy and DNS split-routing tool, `msm` can theoretically try to resolve some port conflicts automatically. In practice, host networking is often complex, and an occupied port may belong to system DNS, a gateway service, containers, virtualization, or another critical service. To avoid breaking the host network by stopping the wrong service, users should first confirm what is using the port, whether that service is required, and whether it can be safely disabled.
 
 ## 1. What should I do if port 53 is already occupied?
 
@@ -35,7 +35,7 @@ If the process is not `systemd-resolved`, do not apply the setting above. Stop t
 
 ## 2. What should I do if some sites stop working after changing the FakeIPv6 range?
 
-Mihomo may still have old FakeIP domain mappings in its cache. Stop Mihomo in MSF, remove only the Mihomo FakeIP cache files under the MSF user data directory, and then start Mihomo again.
+Mihomo may still have old FakeIP domain mappings in its cache. Stop Mihomo in msm, remove only the Mihomo FakeIP cache files under the msm user data directory, and then start Mihomo again.
 
 Common cache locations include `configs/mihomo/cache.db`, `configs/mihomo/.cache/cache.db`, and `configs/mihomo/fakeip.cache`; the actual files vary by Mihomo version. Do not remove the Mihomo configuration, subscriptions, or other user data. Back up the cache files before removing them.
 

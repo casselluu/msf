@@ -1,13 +1,13 @@
-# OpenWrt → msf
+# OpenWrt → msm
 
-Use static routes + DHCP DNS so the OpenWrt main router steers traffic to the msf host. Shown with UCI commands (the same can be done in LuCI).
+Use static routes + DHCP DNS so the OpenWrt main router steers traffic to the msm host. Shown with UCI commands (the same can be done in LuCI).
 
 ## Example environment
 
 | Role | IPv4 | IPv6 |
 |---|---|---|
 | OpenWrt gateway | `192.168.1.1` | `fd00::1` |
-| msf host | `192.168.1.2` | `fd00::2` |
+| msm host | `192.168.1.2` | `fd00::2` |
 
 ## Step 1: FakeIP static routes (core)
 
@@ -62,7 +62,7 @@ To add public DNS, Telegram, and Netflix IPv4 static routes, append more `route`
 | `210.0.153.0/24` | `192.168.1.2` | Netflix |
 | `185.76.151.0/24` | `192.168.1.2` | Netflix |
 
-> Append more `route6` entries for services (e.g. Telegram IPv6 ranges) with the same msf next hop as needed.
+> Append more `route6` entries for services (e.g. Telegram IPv6 ranges) with the same msm next hop as needed.
 
 ## Step 2: DHCP DNS
 
@@ -72,7 +72,7 @@ uci commit dhcp
 /etc/init.d/dnsmasq restart
 ```
 
-DHCP option `6` is the DNS server advertised to clients — here the msf host.
+DHCP option `6` is the DNS server advertised to clients — here the msm host.
 
 > LuCI path: **Network → Interfaces → LAN → DHCP Server → Advanced Settings → DHCP-Options**, enter `6,192.168.1.2`.
 

@@ -1,0 +1,20 @@
+{
+  "name": "msm-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MSM 控制面后端：MosDNS 分流 + Mihomo fakeip 代理 + SQLite 控制面",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "dev": "node --watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "typescript": "^5.9.0"
+  }
+}

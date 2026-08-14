@@ -1,158 +1,99 @@
-# Linux tarball/systemd 安装
+# Linux 安装
 
-本页面适用于普通 Linux 主机上的 `msf-linux-amd64.tar.gz` / `msf-linux-arm64.tar.gz` 安装包。Linux tarball/systemd 是当前推荐的通用安装方式，也是唯一支持 `msf update` 和 `msf uninstall` 的安装方式。
+MSM 本体是纯 Node.js 产物，**一个安装包同时支持 x86_64 和 ARM64**（armbian / 树莓派等）。
 
-初始化向导支持 nftables 与 TUN。选择 TUN 时，宿主机必须以 root 运行并提供可用的 `/dev/net/tun`。
+## 依赖
 
-当前稳定版本：[GitHub Latest Release](https://github.com/scoltzero/msf/releases/latest)
+- systemd（服务管理）
+- curl 或 wget（仅当需要自动下载 Node 时）
 
-## 下载
-
-| 架构 | 下载地址 |
-|---|---|
-| x86_64 / amd64 | `https://github.com/scoltzero/msf/releases/latest/download/msf-linux-amd64.tar.gz` |
-| ARM64 / aarch64 | `https://github.com/scoltzero/msf/releases/latest/download/msf-linux-arm64.tar.gz` |
-
-Release 页面：
-
-```text
-https://github.com/scoltzero/msf/releases/latest
-```
+**Node.js 无需手动安装**：安装脚本会先检测系统 Node（>= 22.5），若缺失则自动下载官方预编译 Node 并内嵌到 `/usr/local/msm/node`，不污染系统环境。
 
 ## 安装
 
-x86_64 / amd64：
+```bash
+curl -L -o msm-linux.tar.gz \
+  https://github.com/casselluu/msf/releases/latest/download/msm-linux-*.tar.gz
+
+msm_extract_dir="$(mktemp -d)"
+tar -xzf msm-linux.tar.gz -C "$msm_extract_dir"
+sudo "$msm_extract_dir"/msm-*/install.sh
+```
+
+安装脚本默认完成：
+
+- 检测/内嵌 Node.js（>= 22.5，含 `node:sqlite`）
+- 安装后端到 `/usr/local/msm/bin`
+- 安装 WebUI 到 `/usr/local/msm/web`
+- 复制配置模板到 `/usr/local/msm/templates`
+- 初始化数据目录 `/opt/msm`
+- 安装 systemd 服务 `msm.service`
+- 创建 `/usr/local/bin/msm` 入口
+
+自定义参数：
 
 ```bash
-curl -L -o msf-linux-amd64.tar.gz \
-  https://github.com/scoltzero/msf/releases/latest/download/msf-linux-amd64.tar.gz
-
-msf_extract_dir="$(mktemp -d)"
-tar -xzf msf-linux-amd64.tar.gz -C "$msf_extract_dir"
-sudo "$msf_extract_dir"/msf-*-linux-amd64/install.sh
+sudo ./install.sh --prefix /usr/local/msm --data-dir /opt/msm --host 0.0.0.0 --port 7777
 ```
 
-ARM64 / aarch64：
+指定 Node 版本（可选）：
 
 ```bash
-curl -L -o msf-linux-arm64.tar.gz \
-  https://github.com/scoltzero/msf/releases/latest/download/msf-linux-arm64.tar.gz
-
-msf_extract_dir="$(mktemp -d)"
-tar -xzf msf-linux-arm64.tar.gz -C "$msf_extract_dir"
-sudo "$msf_extract_dir"/msf-*-linux-arm64/install.sh
+sudo NODE_VERSION=v22.14.0 ./install.sh
 ```
 
-安装脚本默认完成这些操作：
-
-- 安装二进制到 `/usr/local/bin/msf`
-- 注册兼容命令 `/usr/local/bin/msm`
-- 初始化数据目录 `/opt/msf`
-- 安装 systemd 服务 `msf.service`
-- 启动 WebUI，默认监听 `0.0.0.0:7777`
-
-自定义数据目录、监听地址和端口：
+## 启动
 
 ```bash
-sudo ./install.sh --data-dir /opt/msf --host 0.0.0.0 --port 7777
+sudo systemctl start msm
+sudo systemctl status msm
 ```
 
-安装完成后打开：
+Web 界面：`http://<服务器IP>:7777`，默认账号 `admin` / `admin123456`。
 
-```text
-http://<服务器IP>:7777
-```
+## 放置组件二进制
 
-首次进入会显示初始化向导。完成初始化后，`msf` 会持久化运行态；后续重启时会按配置恢复 Mihomo、MosDNS 和 nftables，除非用户在 WebUI 中显式停止服务或清除 nftables。
-
-## 常用命令
-
-systemd：
+MosDNS 与 Mihomo 二进制需要用户自行准备，放入：
 
 ```bash
-sudo systemctl status msf
-sudo systemctl stop msf
-sudo systemctl restart msf
-sudo journalctl -u msf -f
+/opt/msm/data/binaries/mosdns/mosdns
+/opt/msm/data/binaries/mihomo/mihomo
 ```
 
-CLI：
+也可以直接在 WebUI 的「更新管理」页面一键下载对应架构的 MosDNS / Mihomo。
+
+## AdGuard Home
+
+AdGuard Home 由 MSM 统一管理（与 MosDNS / Mihomo 一样通过 `spawn` 子进程方式），二进制默认位于 `/opt/AdGuardHome/AdGuardHome`，可通过环境变量 `MSM_ADGUARD_DIR` 自定义：
 
 ```bash
-sudo msf status
-sudo msf stop
-sudo msf restart
-sudo msf logs
-sudo msf logs --lines 200 mosdns
-sudo msf logs --lines 200 mihomo
-sudo msf doctor
-sudo msf cloudflare-redirect status
-sudo msf update
+# 自定义 AdGuard 目录
+echo "MSM_ADGUARD_DIR=/custom/path" >> /etc/systemd/system/msm.service.d/env.conf
+systemctl daemon-reload && systemctl restart msm
 ```
 
-`msm` 和 `msf` 指向同一套 CLI。`msf stop` 会向正在运行的管理进程发送优雅停止信号，管理进程退出前会停止它托管的 MosDNS 和 Mihomo 子进程。
+放置好 AdGuard 二进制后，MSM 启动时会自动拉起它，并在 WebUI 中提供：
 
-需要强制停止时：
+- 服务管理（启动 / 停止 / 重启）
+- 去广告保护开关
+- DNS 统计与热门域名
+- 查询日志
+- 黑白名单过滤规则管理
 
-```bash
-sudo msf stop --timeout 20s --force
-```
+> **注意**：如果 AdGuard Home 之前由 systemd 管理（如 `AdGuardHome.service`），请先停用避免端口冲突：
+> ```bash
+> sudo systemctl stop AdGuardHome
+> sudo systemctl disable AdGuardHome
+> ```
 
-## 升级
+## 服务自恢复
 
-推荐使用：
-
-```bash
-sudo msf update
-```
-
-也可以重新运行新版本安装包中的安装脚本：
-
-```bash
-sudo ./install.sh
-```
-
-安装脚本会覆盖二进制并重启服务，默认保留现有数据目录。`msf update` 会优先复用当前安装的真实数据目录、监听 host 和 port，避免更新后启动到空目录。
+MSM 作为 systemd 服务运行，开机后会自动拉起 **AdGuard Home、MosDNS、Mihomo** 三个服务。单个服务启动失败不影响其他服务，可在 WebUI 服务管理页手动重试。
 
 ## 卸载
 
-Linux tarball/systemd 安装可以直接使用：
-
 ```bash
-sudo msf uninstall
+sudo ./uninstall.sh --prefix /usr/local/msm --data-dir /opt/msm [--purge]
 ```
 
-交互式终端会询问是否删除 `/opt/msf` 数据目录；非交互环境默认保留数据。需要连配置、数据库、日志、组件二进制和 zashboard 一起删除时，显式执行：
-
-```bash
-sudo msf uninstall --purge --yes
-```
-
-如果还保留着解压后的发布包，也可以在包目录内运行：
-
-```bash
-sudo ./uninstall.sh
-sudo ./uninstall.sh --purge --yes
-```
-
-`msf uninstall` 只面向 Linux tarball/systemd 安装。Docker、Unraid、fnOS FPK 请使用对应平台的容器、插件或应用管理器卸载。
-
-## 数据目录
-
-默认数据目录：
-
-```text
-/opt/msf
-```
-
-主要内容：
-
-- `configs/mosdns`
-- `configs/mihomo`
-- `configs/network`
-- `data/binaries`
-- `logs`
-- `database`
-- `backups`
-
-运行目录、端口和完整文件结构见 [运行参考](../reference/runtime.md)。
+加 `--purge` 会同时删除数据目录。

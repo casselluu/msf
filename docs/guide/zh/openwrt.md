@@ -1,13 +1,13 @@
-# OpenWrt 接入 msf
+# OpenWrt 接入 msm
 
-通过静态路由 + DHCP DNS，让 OpenWrt 主路由把流量引导到 msf 主机。下面用 UCI 命令演示（等价操作也可在 LuCI 网页里完成）。
+通过静态路由 + DHCP DNS，让 OpenWrt 主路由把流量引导到 msm 主机。下面用 UCI 命令演示（等价操作也可在 LuCI 网页里完成）。
 
 ## 示例环境
 
 | 角色 | IPv4 | IPv6 |
 |---|---|---|
 | OpenWrt 网关 | `192.168.1.1` | `fd00::1` |
-| msf 主机 | `192.168.1.2` | `fd00::2` |
+| msm 主机 | `192.168.1.2` | `fd00::2` |
 
 ## 第 1 步：FakeIP 静态路由（核心）
 
@@ -62,7 +62,7 @@ uci commit network
 | `210.0.153.0/24` | `192.168.1.2` | Netflix |
 | `185.76.151.0/24` | `192.168.1.2` | Netflix |
 
-> Telegram 等需要按 IPv6 段直连的服务，可继续用 `route6` 追加对应网段，下一跳同样指向 msf。
+> Telegram 等需要按 IPv6 段直连的服务，可继续用 `route6` 追加对应网段，下一跳同样指向 msm。
 
 ## 第 2 步：DHCP 下发 DNS
 
@@ -72,7 +72,7 @@ uci commit dhcp
 /etc/init.d/dnsmasq restart
 ```
 
-`dhcp_option 6` 表示向客户端下发的 DNS 服务器，这里指向 msf 主机。
+`dhcp_option 6` 表示向客户端下发的 DNS 服务器，这里指向 msm 主机。
 
 > LuCI 对应位置：**网络 → 接口 → LAN → DHCP 服务器 → 高级设置 → DHCP 选项**，填 `6,192.168.1.2`。
 

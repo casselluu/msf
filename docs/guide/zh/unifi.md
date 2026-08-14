@@ -1,13 +1,13 @@
-# UniFi（Ubiquiti）接入 msf
+# UniFi（Ubiquiti）接入 msm
 
-在 UniFi 控制器里把 LAN 的 DNS 与 FakeIP 路由引导到 msf 主机。
+在 UniFi 控制器里把 LAN 的 DNS 与 FakeIP 路由引导到 msm 主机。
 
 ## 示例环境
 
 | 角色 | IPv4 | IPv6 |
 |---|---|---|
 | UniFi 网关 | `192.168.1.1` | `fd00::1` |
-| msf 主机 | `192.168.1.2` | `fd00::2` |
+| msm 主机 | `192.168.1.2` | `fd00::2` |
 
 ## 第 1 步：DHCP 下发 DNS
 
@@ -15,7 +15,7 @@
 2. 选择你的 LAN 网络进行编辑
 3. 找到 **DHCP → DNS Server** 配置项
 4. 将其切换为 **Manual**
-5. **DNS Server 1** 填 msf 主机 IP：`192.168.1.2`
+5. **DNS Server 1** 填 msm 主机 IP：`192.168.1.2`
 6. 只需填这一个 DNS，其余留空
 
 ## 第 2 步：FakeIP 静态路由（核心）
@@ -38,7 +38,7 @@ IPv6：
 
 ## 第 3 步：补充公共 DNS 与服务 IP 路由
 
-在同一个 Static Routes 区域继续逐条添加下列 IPv4 路由，下一跳都填 msf 主机 IPv4：`192.168.1.2`。这些路由用于纳管硬编码公共 DNS，以及减少 Telegram / Netflix 解析或直连固定 IP 时绕过 msf 的问题。
+在同一个 Static Routes 区域继续逐条添加下列 IPv4 路由，下一跳都填 msm 主机 IPv4：`192.168.1.2`。这些路由用于纳管硬编码公共 DNS，以及减少 Telegram / Netflix 解析或直连固定 IP 时绕过 msm 的问题。
 
 | 目标网段 | 下一跳 | 说明 |
 |---|---|---|

@@ -1,6 +1,6 @@
 # 运行参考
 
-本页面汇总 `msf` 的常见数据目录、主要文件结构和默认端口。具体安装步骤请先看对应平台文档：
+本页面汇总 `msm` 的常见数据目录、主要文件结构和默认端口。具体安装步骤请先看对应平台文档：
 
 - [Linux tarball/systemd](../install/linux.md)
 - [fnOS FPK](../install/fnos-fpk.md)
@@ -12,12 +12,12 @@
 
 | 部署方式 | 默认数据目录 |
 |---|---|
-| Linux tarball/systemd | `/opt/msf` |
-| fnOS FPK | `/var/apps/msf/var` |
-| Unraid PLG | `/mnt/user/appdata/msf` |
-| Docker Compose / `docker-run.sh` 宿主机 | 默认当前目录的 `./msf-data` |
-| Docker 容器内 | `/opt/msf` |
-| macOS root LaunchDaemon | `/Library/Application Support/MSF` |
+| Linux tarball/systemd | `/opt/msm` |
+| fnOS FPK | `/var/apps/msm/var` |
+| Unraid PLG | `/mnt/user/appdata/msm` |
+| Docker Compose / `docker-run.sh` 宿主机 | 默认当前目录的 `./msm-data` |
+| Docker 容器内 | `/opt/msm` |
+| macOS root LaunchDaemon | `/Library/Application Support/msm` |
 | 源码本地非 root 运行 | 通常是 `./data`，取决于 `-c` / `--config` |
 
 主要目录结构：
@@ -39,7 +39,7 @@ macOS 在 TUN 接管期间额外保存 `configs/network/darwin-state.json`，其
 
 | 服务 | 端口 | 描述 |
 |---|---|---|
-| msf | `7777` | Web 管理界面（默认 `-p 7777`）；mosdns 亦复用它解析节点域名 |
+| msm | `7777` | Web 管理界面（默认 `-p 7777`）；mosdns 亦复用它解析节点域名 |
 | mosdns | `53` | DNS 服务入口 |
 | mosdns | `2222` | 内部的国内 DNS 服务器 |
 | mosdns | `3333` | 转发国外请求到内部带过期缓存的服务 |
@@ -75,8 +75,8 @@ macOS 后台管理页仅监听 `127.0.0.1:7777`；MosDNS 的 `53` 端口仍监�
 几个关键点：
 
 - 机场订阅保存为 `名称|URL` 换行格式，最终进入 Mihomo `proxy-providers`。
-- 手动节点保存到 `mihomo_proxies`，生成 `configs/mihomo/proxy_providers/msf_manual.yaml`。
-- `msf_manual` 在 Mihomo 中作为 `type: file` 的本地 proxy provider 注册。
+- 手动节点保存到 `mihomo_proxies`，生成 `configs/mihomo/proxy_providers/msm_manual.yaml`。
+- `msm_manual` 在 Mihomo 中作为 `type: file` 的本地 proxy provider 注册。
 - GitHub 下载代理只影响组件下载过程，不会修改代理服务本身的运行配置。
 - 自定义 Mihomo 配置保存在 `configs/mihomo/user_configs`，应用时会覆盖运行入口 `configs/mihomo/config.yaml` 并重启 Mihomo。
 - WebUI 配置文件列表只展示用户可管理的配置文件，不直接展示内部启动文件 `config.yaml`。
